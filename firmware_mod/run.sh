@@ -95,7 +95,7 @@ if [ ! -d $CRONPERIODIC ]; then
            ${CRONPERIODIC}/monthly
   echo "Created cron periodic directories" >> $LOGPATH
 fi
-/system/sdcard/bin/busybox crond -L /system/sdcard/log/crond.log -c /system/sdcard/config/cron/crontabs
+/system/sdcard/bin/busybox crond -L /dev/null -c /system/sdcard/config/cron/crontabs
 
 ## Set Hostname
 if [ ! -f $CONFIGPATH/hostname.conf ]; then
@@ -205,6 +205,20 @@ fi
 if [ -f /system/sdcard/controlscripts/configureMotion ]; then
     . /system/sdcard/controlscripts/configureMotion  2>/dev/null
 fi
+
+## Older releases had separate rtsp-h264/rtsp-mjpeg services, now merged into
+## rtsp. Leftover autostart entries would start a second server concurrently.
+for legacy in rtsp-h264 rtsp-mjpeg; do
+  if [ -f /system/sdcard/config/autostart/$legacy ]; then
+    rm /system/sdcard/config/autostart/$legacy
+    if [ ! -f /system/sdcard/config/autostart/rtsp ]; then
+      echo "#!/bin/sh" > /system/sdcard/config/autostart/rtsp
+      echo "/system/sdcard/controlscripts/rtsp" >> /system/sdcard/config/autostart/rtsp
+      chmod +x /system/sdcard/config/autostart/rtsp
+    fi
+    echo "Removed legacy autostart entry $legacy" >> $LOGPATH
+  fi
+done
 
 ## Autostart all enabled services:
 for i in /system/sdcard/config/autostart/*; do

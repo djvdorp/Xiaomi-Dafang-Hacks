@@ -4,3 +4,6 @@
 0       2       *       *       *       busybox run-parts /system/sdcard/config/cron/periodic/daily
 0       3       *       *       6       busybox run-parts /system/sdcard/config/cron/periodic/weekly
 0       5       1       *       *       busybox run-parts /system/sdcard/config/cron/periodic/monthly
+
+# Restart RTSP when the encoder stalls
+*/5 * * * * /system/sdcard/scripts/rtsp-watchdog.sh
